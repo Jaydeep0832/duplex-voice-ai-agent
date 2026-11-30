@@ -1,0 +1,13 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+logs/
+tests/
+*.wav
+*.jsonl
+*.err.log
+*.out.log
+.kiro/
+.pytest_cache/
