@@ -1,0 +1,73 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. **Implement metrics.py core.** Create `metrics.py` with `TurnTimer` (`mark(key)` storing `time.monotonic()` plus UTC wall clock; `to_dict()` producing the schema_version 1 record with null-tolerant intervals) and `SessionMetrics` (session ID, `logs/session_<UTC>.jsonl` naming, `start_turn(trigger)`, `finish_turn(timer, user_text, agent_text, status)`, async `log()` via `run_in_executor`, `write_summary()` with count/mean/median/p95/min/max over completed turns, `console_line()`). Add `INSTRUMENTATION_ENABLED` env gate making all public methods no-ops when false. Wrap all public methods with exception handling that logs once to stderr and never raises.": [
+      {
+        "executionId": "644dad04-5532-4c15-a601-121ec42f8e0e",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796320026385
+      },
+      {
+        "executionId": "644dad04-5532-4c15-a601-121ec42f8e0e",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796320030570
+      },
+      {
+        "executionId": "644dad04-5532-4c15-a601-121ec42f8e0e",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796320152209
+      }
+    ],
+    "2. **Wire hooks into voice_agent.py pipeline.** Instantiate `SessionMetrics` per WebSocket connection; pass a `timer` into `handle_user_utterance`. Add hook calls at every design-table boundary: endpoint_detected and final_transcript (Deepgram receive path), llm_request_sent/llm_first_token/llm_last_token (in `handle_user_utterance`), first_tts_chunk/last_tts_chunk (in `speak_sentence` via the `timer` parameter). Handle text-mode turns with `start_turn(\"text\")` and `mark(\"user_text_received\")` in the `user_text` branch. On interruption/task cancellation call `finish_turn(...)` with status interrupted; on `agent_done` with status completed. Call `write_summary()` in the WebSocket `finally` block.": [
+      {
+        "executionId": "644dad04-5532-4c15-a601-121ec42f8e0e",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796320026519
+      },
+      {
+        "executionId": "644dad04-5532-4c15-a601-121ec42f8e0e",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796320156391
+      },
+      {
+        "executionId": "644dad04-5532-4c15-a601-121ec42f8e0e",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796320579824
+      }
+    ],
+    "3. **Client-side timestamps and reporting.** In `HTML_UI` JS: record turn start reference (user final message received or Enter pressed), `playback_started` (first `playNextAudio` of the turn), `playback_ended` (queue drained after `agent_done`). Compute `perceived_response` from client-only timestamps. Send `{type: \"turn_metrics\", turn_id, playback_started, playback_ended, perceived_response_ms}`; handle it server-side in the text-message branch, merging by turn_id into the logged record.": [
+      {
+        "executionId": "644dad04-5532-4c15-a601-121ec42f8e0e",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796320026589
+      },
+      {
+        "executionId": "644dad04-5532-4c15-a601-121ec42f8e0e",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796320585591
+      },
+      {
+        "executionId": "644dad04-5532-4c15-a601-121ec42f8e0e",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796320717632
+      }
+    ],
+    "4. **Tests and verification.** Write pytest unit tests for `TurnTimer` (mark/to_dict, null tolerance) and `SessionMetrics` (summary stats, no-op mode, exception swallow), no network. Run the suite and confirm all tests pass. Smoke test: start the server, perform one voice turn and one text turn, verify `logs/` JSONL interval math and the summary JSON; verify the server still runs with `INSTRUMENTATION_ENABLED=false`.": [
+      {
+        "executionId": "644dad04-5532-4c15-a601-121ec42f8e0e",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796320026654
+      },
+      {
+        "executionId": "644dad04-5532-4c15-a601-121ec42f8e0e",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796320723214
+      },
+      {
+        "executionId": "644dad04-5532-4c15-a601-121ec42f8e0e",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796321059964
+      }
+    ]
+  }
+}

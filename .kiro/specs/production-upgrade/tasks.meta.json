@@ -1,0 +1,107 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. **Schema v2 + metrics extensions.** metrics.py: SCHEMA_VERSION 2; new turn fields eot_decision, eot_latency_ms, backchannel_played, barge_in; session summary adds backchannel_count, barge_in_count; new config keys EOT_ENABLED/BACKCHANNEL_ENABLED; backward-tolerant defaults for missing fields. Unit tests updated/added.": [
+      {
+        "executionId": "87fe3d83-58e6-4df6-bc26-0042b2fdea13",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796533072389
+      },
+      {
+        "executionId": "87fe3d83-58e6-4df6-bc26-0042b2fdea13",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796533076579
+      },
+      {
+        "executionId": "87fe3d83-58e6-4df6-bc26-0042b2fdea13",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796533256657
+      }
+    ],
+    "2. **turn_control.py: EoT classifier + backchannel engine.** classify_end_of_turn(text, history) via Groq (max_tokens 5, temperature 0, strict output parsing complete/incomplete, EOT_ENABLED bypass), returns (decision, latency_ms), failures => complete. BackchannelEngine: prewarm synthesizes and caches cues (mm-hm, right, yeah) as WAV bytes via Aura-2 at first use, should_cue gating (incomplete + silence >= BACKCHANNEL_MIN_SILENCE_MS + last-cue gap >= BACKCHANNEL_MIN_GAP_MS), next_cue rotation, rate limiting. Unit tests with mocked Groq.": [
+      {
+        "executionId": "87fe3d83-58e6-4df6-bc26-0042b2fdea13",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796533074300
+      },
+      {
+        "executionId": "87fe3d83-58e6-4df6-bc26-0042b2fdea13",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796533256895
+      },
+      {
+        "executionId": "87fe3d83-58e6-4df6-bc26-0042b2fdea13",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796533432175
+      }
+    ],
+    "3. **Server: holding state machine + abort_turn.** voice_agent.py: on speech_final, run classifier; complete dispatches (existing flow); incomplete sets holding state (keep accumulating, re-classify on next speech_final), arms grace timer (EOT_GRACE_MS) that dispatches if no new speech; abort_turn(reason) helper cancels LLM task, drops TTS socket, marks turn interrupted, counts barge-in; server-side barge-in trigger on interim transcript during active turn; every audio chunk tagged {turn_id, kind}; backchannel cue emission per gating rules; turn_latency message after agent_done. All new env knobs read.": [
+      {
+        "executionId": "87fe3d83-58e6-4df6-bc26-0042b2fdea13",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796533075611
+      },
+      {
+        "executionId": "87fe3d83-58e6-4df6-bc26-0042b2fdea13",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796533432426
+      },
+      {
+        "executionId": "8ec40942-15f7-48b2-82cb-332059c76850",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796534642344
+      }
+    ],
+    "4. **Client: tagged queue, energy barge-in, flush logic.** Embedded JS: audio queue entries carry turn_id/kind; FIFO strict order; on user_final/turn_aborted flush stale turn chunks; mic-energy barge-in in visualizer loop (RMS threshold, 200 ms sustain) while playing; backchannel plays only when queue idle, flushed on speech; send interrupt on barge-in; handle turn_latency message (store for UI).": [
+      {
+        "executionId": "87fe3d83-58e6-4df6-bc26-0042b2fdea13",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796533075845
+      },
+      {
+        "executionId": "8ec40942-15f7-48b2-82cb-332059c76850",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796534644563
+      },
+      {
+        "executionId": "8ec40942-15f7-48b2-82cb-332059c76850",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796535240671
+      }
+    ],
+    "5. **Modern UI redesign.** Redesign embedded HTML: dark glass aesthetic, central animated orb with listening/thinking/speaking states (CSS keyframes), latency chips (e2e/TTFB/TTS/EoT ms) fed by turn_latency, turn counter, barge-in flash, collapsible transcript, mobile responsive, no build tooling. Preserve all functionality (text input, visualizer metrics).": [
+      {
+        "executionId": "87fe3d83-58e6-4df6-bc26-0042b2fdea13",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796533076218
+      },
+      {
+        "executionId": "8ec40942-15f7-48b2-82cb-332059c76850",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796535242579
+      },
+      {
+        "executionId": "8ec40942-15f7-48b2-82cb-332059c76850",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796535569018
+      }
+    ],
+    "6. **Tests + integration verification.** Full pytest suite green; py_compile/import checks; simulated-mic integration test (synthesized speech): normal turn, incomplete-then-complete turn (verify hold + backchannel + eventual response), barge-in mid-speech (verify abort, no stale audio, turn logged interrupted with barge_in=true); server start/stop clean. Report turn-control behaviors verified.": [
+      {
+        "executionId": "87fe3d83-58e6-4df6-bc26-0042b2fdea13",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796533076405
+      },
+      {
+        "executionId": "8ec40942-15f7-48b2-82cb-332059c76850",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796535571119
+      },
+      {
+        "executionId": "8ec40942-15f7-48b2-82cb-332059c76850",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796537477750
+      }
+    ]
+  }
+}

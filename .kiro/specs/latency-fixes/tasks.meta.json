@@ -1,0 +1,66 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. **Swap Edge-TTS for Deepgram Aura-2 streaming TTS.** Implement TTS_PROVIDER env switch (deepgram default, edge fallback) in voice_agent.py; stream Aura-2 audio chunks to the client as received (base64 frames); automatic fallback to edge-tts on failure with console log; keep first_tts_chunk/last_tts_chunk marks working for the streaming path (first audio chunk received from Aura-2 marks first_tts_chunk).": [
+      {
+        "executionId": "f4976a31-e0ba-4501-8191-db46dddde32d",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796322342795
+      },
+      {
+        "executionId": "f4976a31-e0ba-4501-8191-db46dddde32d",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796322347720
+      },
+      {
+        "executionId": "f4976a31-e0ba-4501-8191-db46dddde32d",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796322918731
+      },
+      {
+        "executionId": "6ee98d57-7733-4f48-a258-ae8d5f28aecc",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796323881249
+      },
+      {
+        "executionId": "6ee98d57-7733-4f48-a258-ae8d5f28aecc",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796324049016
+      }
+    ],
+    "2. **Configurable endpointing.** Read ENDPOINTING_MS (default 600) from env, inject into the Deepgram STT URL; record endpointing_ms, tts_provider, and llm model in the session summary JSON config block (extend SessionMetrics).": [
+      {
+        "executionId": "f4976a31-e0ba-4501-8191-db46dddde32d",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796322342875
+      },
+      {
+        "executionId": "f4976a31-e0ba-4501-8191-db46dddde32d",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796322918900
+      },
+      {
+        "executionId": "f4976a31-e0ba-4501-8191-db46dddde32d",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796323072092
+      }
+    ],
+    "3. **Fix stt_delay measurement.** Stamp last_audio_packet_sent on the current voice turn timer in the mic audio forwarding loop; compute stt_delay as final_transcript minus last_audio_packet_sent (null-tolerant; 0 for text turns); verify with py_compile and unit tests still passing.": [
+      {
+        "executionId": "f4976a31-e0ba-4501-8191-db46dddde32d",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796322342991
+      },
+      {
+        "executionId": "f4976a31-e0ba-4501-8191-db46dddde32d",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796323072266
+      },
+      {
+        "executionId": "f4976a31-e0ba-4501-8191-db46dddde32d",
+        "chatSessionId": "sess_2d21cc10-c645-4711-95dc-21215b2140fd",
+        "timestamp": 1796323220898
+      }
+    ]
+  }
+}
