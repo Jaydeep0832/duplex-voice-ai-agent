@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: voice-agent
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn voice_agent:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: DEEPGRAM_API_KEY
+        sync: false
+      - key: TTS_PROVIDER
+        value: deepgram
+      - key: PYTHON_VERSION
+        value: "3.11.0"
